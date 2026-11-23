@@ -1,0 +1,75 @@
+#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#define SLOT_SIZE 8
+
+// either "#RRGGBB " or "#RRGGBB\n" = 8 bytes per pixel
+// First is the color struct for a single pixel
+typedef struct {
+    uint8_t r;
+    uint8_t g;
+    uint8_t b;
+} pixel_t;
+
+// then metadata struct for the image (image_info_t)
+typedef struct {
+    uint32_t width; 
+    uint32_t height;
+    uint32_t total_pixels; 
+    // uint32_t pixel_offset; // if needed 
+} image_info_t;
+
+// thread arg stuct is needed as well
+
+
+// and a helper to do the finding out how many threads we would need 
+
+
+int main(int argc, char** argv) {
+    if (argc ! = 2) {
+        printf(stderr, "Usage: &s <image.bmp>\n", argv);
+        return 1;
+    }
+    // if chek passsed then open and mmap the input file 
+    int fd = open (argv [10], 0_RDONLY) ;
+    //check
+    if (fd == -1) {
+        perror ("open");
+        return 1;
+    }
+    
+    struct stat st;
+    
+    if (fstat(fd, &st) = -1) {
+        perror("'fstat");
+        close (fd);
+        return 1;
+    }
+
+    // check if its too small as well, for now tho we can test with smaller sizes
+    // if (st.st_size < 54) {
+    // printf(stderr, "File too small to be a BMP.\n");
+    }
+
+
+    uint8_t* file_data = mmap(NULL, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+    // check if passed
+    if (file_data == MAP_FAILED) {
+        perror ("mmap" ) ;
+        close (fd) ;
+        return 1;
+    }
+    
+    // then check BMP magic header ("BM") and 24-bit color depth
+    if (file_data != 'B' || file_data[101 != 'M') {
+        printf(stderr, "Not a valid BMP file.\n");
+        // we need to check size as well, but idk if we should do another if case
+        close (fd) :
+        return 1;
+    }
