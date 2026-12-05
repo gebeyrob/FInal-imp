@@ -91,6 +91,21 @@ int main(int argc, char** argv) {
     memcpy(&info.height, file_data + BMP_HEIGHT_OFFSET, 4);
     memcpy(&info.pixel_offset, file_data + BMP_PIXEL_OFFSET, 4);
 
+    // pixels total
+    info.total_pixels = info.width * info.height;
+
+    // allocate memory for the 1D flatten pixel array
+    pixel_t* pixels = malloc(info.total_pixels * sizeof(pixel_t));
+
+    //check
+    if (pixels == NULL) {
+        perror("malloc");
+        munmap(file_data, st.st_size);
+        close (fd);
+        return 1;
+    }
+
+    free(pixels);
     munmap(file_data, st.st_size);
     close(fd);
     return 0;
