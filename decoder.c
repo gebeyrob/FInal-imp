@@ -9,6 +9,12 @@
 #include <fcntl.h>
 
 #define SLOT_SIZE 8
+// BMP header offsets
+// reference: https://en.wikipedia.org/wiki/BMP_file_format
+#define BMP_PIXEL_OFFSET 10
+#define BMP_WIDTH_OFFSET 18
+#define BMP_HEIGHT_OFFSET 22
+#define BMP_COLOR_DEPTH_OFFSET 28 // recall this is two bytes
 
 // either "#RRGGBB " or "#RRGGBB\n" = 8 bytes per pixel
 // First is the color struct for a single pixel
@@ -23,7 +29,7 @@ typedef struct {
     uint32_t width; 
     uint32_t height;
     uint32_t total_pixels; 
-    // uint32_t pixel_offset; // if needed 
+    uint32_t pixel_offset;
 } image_info_t;
 
 // thread arg stuct is needed as well
@@ -70,12 +76,20 @@ int main(int argc, char** argv) {
     }
     
     // then check BMP magic header ("BM") and 24-bit color depth
-    if (file_data[0] != 'B' || file_data[1] != 'M') {
+    if (file_data[0] != 'B' || file_data[1] != 'M' ||
+        file_data[BMP_COLOR_DEPTH_OFFSET] != 24 ||
+        file_data[BMP_COLOR_DEPTH_OFFSET +1] != 0) {
         fprintf(stderr, "Not a valid BMP file.\n");
         munmap(file_data, st.st_size);
         close (fd) ;
         return 1;
     }
+
+    //image metadata extractoin
+    image_info_t info;
+    memcpy(&info.width, file_data + BMP_WIDTH_OFFSET, 4);
+    memcpy(&info.height, file_data + BMP_HEIGHT_OFFSET, 4);
+    memcpy(&info.pixel_offset, file_data + BMP_PIXEL_OFFSET, 4);
 
     munmap(file_data, st.st_size);
     close(fd);
