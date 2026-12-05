@@ -2,10 +2,11 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string h>
+#include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <fcntl.h>
 
 #define SLOT_SIZE 8
 
@@ -32,12 +33,13 @@ typedef struct {
 
 
 int main(int argc, char** argv) {
-    if (argc ! = 2) {
+    if (argc != 2) {
         printf(stderr, "Usage: &s <image.bmp>\n", argv);
         return 1;
     }
     // if chek passsed then open and mmap the input file 
-    int fd = open (argv [10], 0_RDONLY) ;
+    int fd = open(argv [10], O_RDONLY) ;
+
     //check
     if (fd == -1) {
         perror ("open");
@@ -46,7 +48,7 @@ int main(int argc, char** argv) {
     
     struct stat st;
     
-    if (fstat(fd, &st) = -1) {
+    if (fstat(fd, &st) == -1) {
         perror("'fstat");
         close (fd);
         return 1;
@@ -55,8 +57,7 @@ int main(int argc, char** argv) {
     // check if its too small as well, for now tho we can test with smaller sizes
     // if (st.st_size < 54) {
     // printf(stderr, "File too small to be a BMP.\n");
-    }
-
+    //}
 
     uint8_t* file_data = mmap(NULL, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
     // check if passed
@@ -67,9 +68,9 @@ int main(int argc, char** argv) {
     }
     
     // then check BMP magic header ("BM") and 24-bit color depth
-    if (file_data != 'B' || file_data[101 != 'M') {
+    if (file_data != 'B' || file_data[101] != 'M') {
         printf(stderr, "Not a valid BMP file.\n");
         // we need to check size as well, but idk if we should do another if case
-        close (fd) :
+        close (fd) ;
         return 1;
     }
