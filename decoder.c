@@ -105,6 +105,39 @@ int main(int argc, char** argv) {
         return 1;
     }
 
+    // calculate the size of each row in bytes
+    size_t row_size = (size_t) info.width * 3; // 3 bc is 24-bit
+
+    // account for BMP padding
+    while(row_size % 4 != 0){
+        row_size++; // skip to the next multiple of 4
+    }
+
+    uint8_t* pixel_data = file_data + info.pixel_offset;
+
+    // decode the pixel data
+    for (uint32_t i = 0; i < info.height; i++){
+        for (uint32_t j = 0; j < info.width; j++){
+
+            // position in the BMP file
+            size_t row_offset = (info.height - 1 - i) * row_size;
+            size_t pixel_offset = (size_t) j * 3;
+            size_t offset = row_offset + pixel_offset;
+
+            // index in our flattened array
+            size_t index = (size_t) i * info.width + j;
+
+            pixels[index].r = pixel_data[offset + 2];
+            pixels[index].g = pixel_data[offset + 1];
+            pixels[index].b = pixel_data[offset];
+        }
+    }
+
+    // test print the pixel values, in terminal: ./decoder images/meme.bmp | head -n 100
+    //for(uint32_t i = 0; i < info.total_pixels; i++){
+    //    printf("Pixel %u: (%d, %d, %d)\n", i, pixels[i].r, pixels[i].g, pixels[i].b);
+    //}
+
     free(pixels);
     munmap(file_data, st.st_size);
     close(fd);
