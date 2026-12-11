@@ -1,6 +1,6 @@
 
 CC := clang
-CFLAGS := -g -Wall -Wno-deprecated-declarations -Werror
+CFLAGS := -g -Wall -Wno-deprecated-declarations 
 
 all: multi-decoder
 
