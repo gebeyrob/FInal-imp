@@ -2,13 +2,13 @@
 CC := clang
 CFLAGS := -g -Wall -Wno-deprecated-declarations -Werror
 
-all: decoder
+all: multi-decoder
 
 clean:
-	rm -rf decoder decoder.dSYM
+	rm -rf multi-decoder multi-decoder.dSYM
 
 decoder: decoder.c
-	$(CC) $(CFLAGS) -o decoder decoder.c -pthread 
+	$(CC) $(CFLAGS) -o multi-decoder multi-decoder.c -pthread 
 
 format:
 	@echo "Reformatting source code."
